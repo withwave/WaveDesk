@@ -1,9 +1,9 @@
 diff --git a/.github/workflows/wavedesk-windows.yml b/.github/workflows/wavedesk-windows.yml
 new file mode 100644
-index 000000000..0869a9b7d
+index 000000000..9fb57de39
 --- /dev/null
 +++ b/.github/workflows/wavedesk-windows.yml
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,171 @@
 +# Standalone Windows build for the WaveDesk fork.
 +# Produces a portable (zip) build of the Windows app. Run manually from the
 +# Actions tab (workflow_dispatch). Mirrors the upstream RustDesk Windows job but
@@ -41,6 +41,14 @@ index 000000000..0869a9b7d
 +        uses: KyleMayes/install-llvm-action@1a3da29f56261a1e1f937ec88f0856a9b8321d7e # v1
 +        with:
 +          version: ${{ env.LLVM_VERSION }}
++
++      - name: Ensure unzip is available for Flutter
++        shell: bash
++        run: |
++          if ! command -v unzip >/dev/null; then
++            choco install unzip --yes --no-progress
++            echo "C:/ProgramData/chocolatey/bin" >> "$GITHUB_PATH"
++          fi
 +
 +      - name: Install Flutter
 +        uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
