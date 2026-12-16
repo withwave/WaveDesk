@@ -497,7 +497,7 @@ impl Client {
 
         let (stop_udp_tx, stop_udp_rx) = oneshot::channel::<()>();
         let udp =
-        // no need to care about multiple rendezvous servers case, since it is acutally not used any more.
+        // no need to care about multiple rendezvous servers case, since it is actually not used any more.
         // Shared state for UDP NAT test result
         if crate::get_udp_punch_enabled() && !interface.is_force_relay() {
             if let Ok((socket, addr)) = new_direct_udp_for_unverified(&rendezvous_server).await {
@@ -3038,6 +3038,9 @@ impl LoginConfigHandler {
     /// Check if the client should auto login.
     /// Return password if the client should auto login, otherwise return empty string.
     pub fn should_auto_login(&self) -> String {
+        if get_builtin_option(keys::OPTION_HIDE_TOOLBAR_OS_PASSWORD) == "Y" {
+            return String::new();
+        }
         let l = self.lock_after_session_end.v;
         let a = !self.get_option("auto-login").is_empty();
         let p = self.get_option("os-password");
@@ -4139,6 +4142,10 @@ pub fn start_video_thread<F, T>(
             }
         }
         log::info!("Video decoder loop exits");
+        // The decoder and its frame buffers are freed before the heap is trimmed.
+        drop(video_handler);
+        #[cfg(all(target_os = "linux", target_env = "gnu"))]
+        crate::platform::linux::trim_heap_after_decoder_exit();
     });
 }
 
@@ -4477,10 +4484,30 @@ pub fn auto_login(p: String, pi: &PeerInfo, interface: impl Interface) {
     });
 }
 
-/// Windows and macOS peers from the 1.5.1 release handle `os_login`.
+/// Windows and macOS peers from the 1.5.1 release, and Linux peers from 1.5.6, handle `os_login`.
 fn is_peer_handling_os_login(pi: &PeerInfo) -> bool {
+    if pi.platform == crate::common::PLATFORM_LINUX {
+        return hbb_common::get_version_number(&pi.version)
+            >= hbb_common::get_version_number("1.5.6");
+    }
     (pi.platform == crate::common::PLATFORM_WINDOWS || pi.platform == crate::common::PLATFORM_MACOS)
         && hbb_common::get_version_number(&pi.version) >= hbb_common::get_version_number("1.5.1")
+}
+
+#[cfg(test)]
+mod os_login_tests {
+    use super::*;
+
+    #[test]
+    fn linux_peers_from_1_5_6_check_the_lock_screen_themselves() {
+        let peer = |version: &str| PeerInfo {
+            platform: crate::common::PLATFORM_LINUX.to_owned(),
+            version: version.to_owned(),
+            ..Default::default()
+        };
+        assert!(is_peer_handling_os_login(&peer("1.5.6")));
+        assert!(!is_peer_handling_os_login(&peer("1.5.5")));
+    }
 }
 
 #[derive(Copy, Clone)]
@@ -5798,6 +5825,33 @@ mod webrtc_race_tests {
 #[cfg(test)]
 #[path = "client/tests/trusted_devices_tests.rs"]
 mod trusted_devices_tests;
+
+#[cfg(test)]
+mod auto_login_tests {
+    use super::*;
+
+    #[test]
+    fn hidden_os_password_skips_auto_login_with_a_saved_password() {
+        let mut login = LoginConfigHandler::default();
+        login.config.lock_after_session_end.v = true;
+        let options = &mut login.config.options;
+        options.insert("auto-login".into(), "Y".into());
+        options.insert("os-password".into(), "saved".into());
+
+        let key = keys::OPTION_HIDE_TOOLBAR_OS_PASSWORD;
+        let settings = &config::BUILTIN_SETTINGS;
+        let previous = settings.write().unwrap().insert(key.into(), "Y".into());
+        let hidden = login.should_auto_login();
+        settings.write().unwrap().remove(key);
+        let visible = login.should_auto_login();
+        if let Some(value) = previous {
+            settings.write().unwrap().insert(key.into(), value);
+        }
+
+        assert!(hidden.is_empty());
+        assert_eq!(visible, "saved");
+    }
+}
 
 #[cfg(test)]
 mod kx_tests {

@@ -1956,8 +1956,8 @@ Future _saveSessionWindowPosition(WindowType windowType, int windowId,
           id: peerId, k: windowFramePrefix + windowType.name);
       var lpos = LastWindowPosition.loadFromString(peerPos);
       return LastWindowPosition(
-              lpos?.width ?? pos.offsetWidth,
-              lpos?.height ?? pos.offsetHeight,
+              lpos?.width ?? pos.width,
+              lpos?.height ?? pos.height,
               lpos?.offsetWidth ?? pos.offsetWidth,
               lpos?.offsetHeight ?? pos.offsetHeight,
               isMaximized,
@@ -2022,8 +2022,9 @@ Future<Offset?> _adjustRestoreMainWindowOffset(
   double? left,
   double? top,
   double? width,
-  double? height,
-) async {
+  double? height, {
+  bool yFromPrimaryTop = false,
+}) async {
   if (left == null || top == null || width == null || height == null) {
     return null;
   }
@@ -2031,7 +2032,11 @@ Future<Offset?> _adjustRestoreMainWindowOffset(
   if (isDesktop || isWebDesktop) {
     final screens = await window_size.getScreenList();
     if (screens.isNotEmpty) {
-      final windowRect = Rect.fromLTWH(left, top, width, height);
+      var windowRect = Rect.fromLTWH(left, top, width, height);
+      if (yFromPrimaryTop) {
+        // window_size measures y from the top of the highest display.
+        windowRect = windowRect.translate(0, screens.first.frame.top);
+      }
       bool isVisible = false;
       for (final screen in screens) {
         final intersection = windowRect.intersect(screen.visibleFrame);
@@ -2312,6 +2317,9 @@ Future<bool> restoreWindowPosition(WindowType type,
     lpos.offsetHeight,
     size.width,
     size.height,
+    // On macOS window_manager measures y from the top of the primary display
+    // (NSScreen.screens[0]); sub windows use desktop_multi_window instead.
+    yFromPrimaryTop: isMacOS && type == WindowType.Main,
   );
   // WaveDesk: the remembered spot may be on a display that is no longer there
   // (_adjustRestoreMainWindowOffset returns null then), or the user explicitly
@@ -3261,6 +3269,22 @@ WindowsTarget getWindowsTarget(int buildNumber) {
 /// Please use this function wrapped with `Platform.isWindows`.
 int getWindowsTargetBuildNumber() {
   return getWindowsTargetBuildNumber_();
+}
+
+/// Get the lines a wheel notch scrolls on Windows.
+///
+/// [Note]
+/// Please use this function wrapped with `Platform.isWindows`.
+int getWindowsWheelScrollLines() {
+  return getWheelScrollLines_();
+}
+
+/// Whether GTK runs on an X server (X11 or XWayland) rather than on Wayland.
+///
+/// [Note]
+/// Please use this function wrapped with `isLinux`.
+bool isLinuxGdkX11() {
+  return isGdkX11Display_();
 }
 
 /// Indicating we need to use compatible ui mode.
@@ -4346,6 +4370,15 @@ setResizable(bool resizable) {
 }
 
 isOptionFixed(String key) => bind.mainIsOptionFixed(key: key);
+
+bool isViewCameraMenuHidden() =>
+    bind.mainGetBuildinOption(key: kOptionHideViewCameraMenu) == 'Y';
+
+bool isTerminalMenuHidden() =>
+    bind.mainGetBuildinOption(key: kOptionHideTerminalMenu) == 'Y';
+
+bool isTcpTunnelingMenuHidden() =>
+    bind.mainGetBuildinOption(key: kOptionHideTcpTunnelingMenu) == 'Y';
 
 bool isChangePermanentPasswordDisabled() =>
     bind.mainGetBuildinOption(key: kOptionDisableChangePermanentPassword) ==

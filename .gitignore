@@ -64,3 +64,4 @@ flutter/web/
 /flutter_*.log
 # Local git worktrees
 .worktrees/
+flutter/*.sh

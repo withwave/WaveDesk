@@ -89,9 +89,6 @@ class _$EventToUICopyWithImpl<$Res, $Val extends EventToUI>
   final $Val _value;
   // ignore: unused_field
   final $Res Function($Val) _then;
-
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
 }
 
 /// @nodoc
@@ -111,8 +108,6 @@ class __$$EventToUI_EventImplCopyWithImpl<$Res>
       _$EventToUI_EventImpl _value, $Res Function(_$EventToUI_EventImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -151,9 +146,7 @@ class _$EventToUI_EventImpl implements EventToUI_Event {
   @override
   int get hashCode => Object.hash(runtimeType, field0);
 
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$EventToUI_EventImplCopyWith<_$EventToUI_EventImpl> get copyWith =>
@@ -245,10 +238,7 @@ abstract class EventToUI_Event implements EventToUI {
   const factory EventToUI_Event(final String field0) = _$EventToUI_EventImpl;
 
   String get field0;
-
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$EventToUI_EventImplCopyWith<_$EventToUI_EventImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -270,8 +260,6 @@ class __$$EventToUI_RgbaImplCopyWithImpl<$Res>
       _$EventToUI_RgbaImpl _value, $Res Function(_$EventToUI_RgbaImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -310,9 +298,7 @@ class _$EventToUI_RgbaImpl implements EventToUI_Rgba {
   @override
   int get hashCode => Object.hash(runtimeType, field0);
 
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$EventToUI_RgbaImplCopyWith<_$EventToUI_RgbaImpl> get copyWith =>
@@ -404,10 +390,7 @@ abstract class EventToUI_Rgba implements EventToUI {
   const factory EventToUI_Rgba(final int field0) = _$EventToUI_RgbaImpl;
 
   int get field0;
-
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$EventToUI_RgbaImplCopyWith<_$EventToUI_RgbaImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -429,8 +412,6 @@ class __$$EventToUI_TextureImplCopyWithImpl<$Res>
       $Res Function(_$EventToUI_TextureImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -477,9 +458,7 @@ class _$EventToUI_TextureImpl implements EventToUI_Texture {
   @override
   int get hashCode => Object.hash(runtimeType, field0, field1);
 
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$EventToUI_TextureImplCopyWith<_$EventToUI_TextureImpl> get copyWith =>
@@ -573,10 +552,7 @@ abstract class EventToUI_Texture implements EventToUI {
 
   int get field0;
   bool get field1;
-
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$EventToUI_TextureImplCopyWith<_$EventToUI_TextureImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -599,8 +575,6 @@ class __$$EventToUI_CursorImplCopyWithImpl<$Res>
       $Res Function(_$EventToUI_CursorImpl) _then)
       : super(_value, _then);
 
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -686,9 +660,7 @@ class _$EventToUI_CursorImpl implements EventToUI_Cursor {
   int get hashCode => Object.hash(runtimeType, id, hotx, hoty, width, height,
       const DeepCollectionEquality().hash(colors));
 
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
   _$$EventToUI_CursorImplCopyWith<_$EventToUI_CursorImpl> get copyWith =>
@@ -791,10 +763,7 @@ abstract class EventToUI_Cursor implements EventToUI {
   int get width;
   int get height;
   Uint8List get colors;
-
-  /// Create a copy of EventToUI
-  /// with the given fields replaced by the non-null parameter values.
-  @JsonKey(includeFromJson: false, includeToJson: false)
+  @JsonKey(ignore: true)
   _$$EventToUI_CursorImplCopyWith<_$EventToUI_CursorImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

@@ -4659,16 +4659,6 @@ fn wire_is_support_multi_ui_session_impl(
         },
     )
 }
-fn wire_is_selinux_enforcing_impl() -> support::WireSyncReturn {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync(
-        WrapInfo {
-            debug_name: "is_selinux_enforcing",
-            port: None,
-            mode: FfiCallMode::Sync,
-        },
-        move || Ok(is_selinux_enforcing()),
-    )
-}
 fn wire_main_default_privacy_mode_impl_impl() -> support::WireSyncReturn {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync(
         WrapInfo {

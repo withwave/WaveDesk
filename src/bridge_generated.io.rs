@@ -2066,11 +2066,6 @@ pub extern "C" fn wire_is_support_multi_ui_session(
 }
 
 #[no_mangle]
-pub extern "C" fn wire_is_selinux_enforcing() -> support::WireSyncReturn {
-    wire_is_selinux_enforcing_impl()
-}
-
-#[no_mangle]
 pub extern "C" fn wire_main_default_privacy_mode_impl() -> support::WireSyncReturn {
     wire_main_default_privacy_mode_impl_impl()
 }
