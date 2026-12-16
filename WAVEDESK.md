@@ -341,8 +341,9 @@ Bug-fix changes (see **Bug fixes** above):
 
 When upstream RustDesk changes, re-apply the fork on a fresh checkout:
 
-The patch's current base is upstream **`669cb8ac6`** on `master` (tag 1.5.3
-plus 38 commits; merged into the fork as 1.5.3.1). Earlier bases: `cda384733`
+The patch's current base is upstream **`115f0e8cb`** on `master` (tag 1.5.5
+plus 18 commits; merged into the fork as 1.5.5.1). Earlier bases: `669cb8ac6`
+(tag 1.5.3 plus 38 commits, fork 1.5.3.1), `cda384733`
 (tag 1.5.1 plus one commit, fork 1.5.1.2), `074006386`
 (pre-1.5.1-tag master, fork 1.5.1.1), `630b53110`
 (post-1.4.9, for the macOS keyboard-focus fix #15629). Check out that upstream
@@ -350,7 +351,7 @@ version first, then apply:
 
 ```bash
 # in a fresh upstream checkout at the tracked version
-git checkout 669cb8ac6        # current base; bump when rebasing onto a newer tag
+git checkout 115f0e8cb        # current base; bump when rebasing onto a newer tag
 ./scripts/apply-wavedesk.sh
 ```
 
@@ -359,7 +360,7 @@ changes vs the base tag, including the vendored `libs/rdev`, generated bridge
 files, and the icon). Regenerate the patch after committing new fork changes:
 
 ```bash
-git diff --binary 669cb8ac6..HEAD > patches/wavedesk.patch   # <base-tag>..HEAD
+git diff --binary 115f0e8cb..HEAD -- . ':!patches' > patches/wavedesk.patch   # <base-tag>..HEAD
 ```
 
 ---
@@ -374,6 +375,9 @@ See the build steps in the project memory / `docs/`. In short:
 VCPKG_ROOT=~/vcpkg MACOSX_DEPLOYMENT_TARGET=10.14 \
   cargo build --locked --features hwcodec,flutter --release
 cp target/release/liblibrustdesk.dylib target/release/librustdesk.dylib
+#    Xcode 27.2's ld rejects the dylib that rustc's own strip (profile
+#    `strip = true`) writes: "mis-aligned LINKEDIT string pool". Build it with
+#    CARGO_PROFILE_RELEASE_STRIP=false and run `strip -x` on it yourself.
 # 3. flutter build (Flutter 3.24.5)
 #    The app's macOS deployment target is 12.0 (Runner project + Podfile):
 #    Xcode 27 rejects anything lower. A universal build also needs Rosetta
