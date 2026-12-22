@@ -341,8 +341,9 @@ Bug-fix changes (see **Bug fixes** above):
 
 When upstream RustDesk changes, re-apply the fork on a fresh checkout:
 
-The patch's current base is upstream **`115f0e8cb`** on `master` (tag 1.5.5
-plus 18 commits; merged into the fork as 1.5.5.1). Earlier bases: `669cb8ac6`
+The patch's current base is upstream **`a43ac7886`** on `master` (tag 1.5.5
+plus 80 commits; merged into the fork as 1.5.5.2). Earlier bases: `115f0e8cb`
+(tag 1.5.5 plus 39 commits, fork 1.5.5.1), `669cb8ac6`
 (tag 1.5.3 plus 38 commits, fork 1.5.3.1), `cda384733`
 (tag 1.5.1 plus one commit, fork 1.5.1.2), `074006386`
 (pre-1.5.1-tag master, fork 1.5.1.1), `630b53110`
@@ -351,7 +352,7 @@ version first, then apply:
 
 ```bash
 # in a fresh upstream checkout at the tracked version
-git checkout 115f0e8cb        # current base; bump when rebasing onto a newer tag
+git checkout a43ac7886        # current base; bump when rebasing onto a newer tag
 ./scripts/apply-wavedesk.sh
 ```
 
@@ -360,7 +361,7 @@ changes vs the base tag, including the vendored `libs/rdev`, generated bridge
 files, and the icon). Regenerate the patch after committing new fork changes:
 
 ```bash
-git diff --binary 115f0e8cb..HEAD -- . ':!patches' > patches/wavedesk.patch   # <base-tag>..HEAD
+git diff --binary a43ac7886..HEAD -- . ':!patches' > patches/wavedesk.patch   # <base-tag>..HEAD
 ```
 
 ---

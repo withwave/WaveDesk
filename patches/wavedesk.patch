@@ -1,6 +1,6 @@
 diff --git a/.github/workflows/wavedesk-windows.yml b/.github/workflows/wavedesk-windows.yml
 new file mode 100644
-index 000000000..9fb57de39
+index 000000000..09c798ab4
 --- /dev/null
 +++ b/.github/workflows/wavedesk-windows.yml
 @@ -0,0 +1,171 @@
@@ -117,8 +117,8 @@ index 000000000..9fb57de39
 +        shell: bash
 +        run: |
 +          # Display/release version label (Cargo version stays 3-part semver
-+          # tracks upstream; fork release is 1.5.5.1). Filenames end with modin.kr.
-+          REL="1.5.5.1"
++          # tracks upstream; fork release is 1.5.5.2). Filenames end with modin.kr.
++          REL="1.5.5.2"
 +          # Move the build output to ./rustdesk (the exe inside is rustdesk.exe).
 +          mv ./flutter/build/windows/x64/runner/Release ./rustdesk
 +          # Portable zip.
@@ -142,7 +142,7 @@ index 000000000..9fb57de39
 +      - name: Build MSI installer
 +        shell: pwsh
 +        run: |
-+          $rel = "1.5.5.1"
++          $rel = "1.5.5.2"
 +          # preprocess.py expects <app-name>.exe in the dist dir (it reads the
 +          # version resource from it and harvests components around it).
 +          Rename-Item ./rustdesk/rustdesk.exe WaveDesk.exe
@@ -169,12 +169,12 @@ index 000000000..9fb57de39
 +            ${{ env.INSTALLER }}
 +            ${{ env.MSI }}
 +
-+      - name: Attach to release v1.5.5.1-modin
++      - name: Attach to release v1.5.5.2-modin
 +        shell: bash
 +        env:
 +          GH_TOKEN: ${{ github.token }}
 +        run: |
-+          gh release upload v1.5.5.1-modin "$INSTALLER" "$ZIP" "$MSI" --clobber --repo "${{ github.repository }}"
++          gh release upload v1.5.5.2-modin "$INSTALLER" "$ZIP" "$MSI" --clobber --repo "${{ github.repository }}"
 diff --git a/.gitignore b/.gitignore
 index 93489adbe..ac05bf067 100644
 --- a/.gitignore
@@ -191,7 +191,7 @@ index 93489adbe..ac05bf067 100644
  .worktrees/
  flutter/*.sh
 diff --git a/Cargo.lock b/Cargo.lock
-index 39e52d4a4..8de986bac 100644
+index 252bb572a..63a22fe77 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -6748,7 +6748,6 @@ dependencies = [
@@ -203,10 +203,10 @@ index 39e52d4a4..8de986bac 100644
   "cocoa 0.24.1",
   "core-foundation 0.9.4",
 diff --git a/Cargo.toml b/Cargo.toml
-index 6dd89e91c..61bf6a6ee 100644
+index 741d4ac63..f1dcaad53 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -263,6 +263,12 @@ webrtc = { git = "https://github.com/rustdesk-org/webrtc", rev = "e4e17990ea8342
+@@ -269,6 +269,12 @@ webrtc = { git = "https://github.com/rustdesk-org/webrtc", rev = "e4e17990ea8342
  webrtc-util = { git = "https://github.com/rustdesk-org/webrtc", rev = "e4e17990ea8342192d7164d3a8cadc48ef083d5b" }
  webrtc-sctp = { git = "https://github.com/rustdesk-org/webrtc", rev = "e4e17990ea8342192d7164d3a8cadc48ef083d5b" }
  
@@ -296,10 +296,10 @@ index aa893f816..78f8b6ac4 100644
    <a href="#raw-steps-to-build">Build</a> •
 diff --git a/WAVEDESK.md b/WAVEDESK.md
 new file mode 100644
-index 000000000..a7c149a3e
+index 000000000..368d2f6e0
 --- /dev/null
 +++ b/WAVEDESK.md
-@@ -0,0 +1,392 @@
+@@ -0,0 +1,393 @@
 +# WaveDesk
 +
 +**WaveDesk** is a macOS-focused fork of [RustDesk](https://github.com/rustdesk/rustdesk)
@@ -643,8 +643,9 @@ index 000000000..a7c149a3e
 +
 +When upstream RustDesk changes, re-apply the fork on a fresh checkout:
 +
-+The patch's current base is upstream **`115f0e8cb`** on `master` (tag 1.5.5
-+plus 18 commits; merged into the fork as 1.5.5.1). Earlier bases: `669cb8ac6`
++The patch's current base is upstream **`a43ac7886`** on `master` (tag 1.5.5
++plus 80 commits; merged into the fork as 1.5.5.2). Earlier bases: `115f0e8cb`
++(tag 1.5.5 plus 39 commits, fork 1.5.5.1), `669cb8ac6`
 +(tag 1.5.3 plus 38 commits, fork 1.5.3.1), `cda384733`
 +(tag 1.5.1 plus one commit, fork 1.5.1.2), `074006386`
 +(pre-1.5.1-tag master, fork 1.5.1.1), `630b53110`
@@ -653,7 +654,7 @@ index 000000000..a7c149a3e
 +
 +```bash
 +# in a fresh upstream checkout at the tracked version
-+git checkout 115f0e8cb        # current base; bump when rebasing onto a newer tag
++git checkout a43ac7886        # current base; bump when rebasing onto a newer tag
 +./scripts/apply-wavedesk.sh
 +```
 +
@@ -662,7 +663,7 @@ index 000000000..a7c149a3e
 +files, and the icon). Regenerate the patch after committing new fork changes:
 +
 +```bash
-+git diff --binary 115f0e8cb..HEAD -- . ':!patches' > patches/wavedesk.patch   # <base-tag>..HEAD
++git diff --binary a43ac7886..HEAD -- . ':!patches' > patches/wavedesk.patch   # <base-tag>..HEAD
 +```
 +
 +---
@@ -805,10 +806,10 @@ index 000000000..6c8d4b90a
 +- **Scope:** macOS client only; off by default; global toggle (applies to all
 +  sessions once enabled).
 diff --git a/flutter/lib/common.dart b/flutter/lib/common.dart
-index bd8263685..038f226b1 100644
+index c9ef4e923..3dfd50e93 100644
 --- a/flutter/lib/common.dart
 +++ b/flutter/lib/common.dart
-@@ -730,6 +730,56 @@ closeConnection({String? id}) {
+@@ -731,6 +731,56 @@ closeConnection({String? id}) {
    }
  }
  
@@ -865,7 +866,7 @@ index bd8263685..038f226b1 100644
  Future<void> windowOnTop(int? id) async {
    if (!isDesktop) {
      return;
-@@ -2028,8 +2078,155 @@ Future<Offset?> _adjustRestoreMainWindowOffset(
+@@ -2029,8 +2079,155 @@ Future<Offset?> _adjustRestoreMainWindowOffset(
  /// Note that windowId must be provided if it's subwindow
  //
  // display is used to set the offset of the window in individual display mode.
@@ -1022,7 +1023,7 @@ index bd8263685..038f226b1 100644
    if (bind
        .mainGetEnv(key: "DISABLE_RUSTDESK_RESTORE_WINDOW_POSITION")
        .isNotEmpty) {
-@@ -2074,6 +2271,23 @@ Future<bool> restoreWindowPosition(WindowType type,
+@@ -2075,6 +2272,23 @@ Future<bool> restoreWindowPosition(WindowType type,
          // No need to change the position of a sub window if no position is saved,
          // since the default position is already centered.
          // https://github.com/rustdesk/rustdesk/blob/317639169359936f7f9f85ef445ec9774218772d/flutter/lib/utils/multi_window_manager.dart#L163
@@ -1046,7 +1047,7 @@ index bd8263685..038f226b1 100644
          break;
      }
      return true;
-@@ -2098,7 +2312,7 @@ Future<bool> restoreWindowPosition(WindowType type,
+@@ -2099,7 +2313,7 @@ Future<bool> restoreWindowPosition(WindowType type,
    }
  
    final size = await _adjustRestoreMainWindowSize(lpos.width, lpos.height);
@@ -1055,7 +1056,7 @@ index bd8263685..038f226b1 100644
      lpos.offsetWidth,
      lpos.offsetHeight,
      size.width,
-@@ -2107,6 +2321,20 @@ Future<bool> restoreWindowPosition(WindowType type,
+@@ -2108,6 +2322,20 @@ Future<bool> restoreWindowPosition(WindowType type,
      // (NSScreen.screens[0]); sub windows use desktop_multi_window instead.
      yFromPrimaryTop: isMacOS && type == WindowType.Main,
    );
@@ -1076,7 +1077,7 @@ index bd8263685..038f226b1 100644
    debugPrint(
        "restore lpos: ${size.width}/${size.height}, offset:${offsetLeftTop?.dx}/${offsetLeftTop?.dy}, isMaximized: ${lpos.isMaximized}, isFullscreen: ${lpos.isFullscreen}");
  
-@@ -2159,23 +2387,91 @@ Future<bool> restoreWindowPosition(WindowType type,
+@@ -2164,23 +2392,91 @@ Future<bool> restoreWindowPosition(WindowType type,
          } else {
            final frame = Rect.fromLTWH(
                offsetLeftTop.dx, offsetLeftTop.dy, size.width, size.height);
@@ -1180,7 +1181,7 @@ index bd8263685..038f226b1 100644
        } else if (lpos.isMaximized == true) {
          await restoreFrame();
          // An duration is needed to avoid the window being restored after maximized.
-@@ -2289,6 +2585,16 @@ bool handleUriLink({List<String>? cmdArgs, Uri? uri, String? uriString}) {
+@@ -2299,6 +2595,16 @@ bool handleUriLink({List<String>? cmdArgs, Uri? uri, String? uriString}) {
      return true;
    }
  
@@ -1197,7 +1198,7 @@ index bd8263685..038f226b1 100644
    UriLinkType? type;
    String? id;
    String? password;
-@@ -2425,6 +2731,9 @@ List<String>? urlLinkToCmdArgs(Uri uri) {
+@@ -2435,6 +2741,9 @@ List<String>? urlLinkToCmdArgs(Uri uri) {
    if (uri.authority.isEmpty &&
        uri.path.split('').every((char) => char == '/')) {
      return [];
@@ -1207,7 +1208,7 @@ index bd8263685..038f226b1 100644
    } else if (uri.authority == "connection" && uri.path.startsWith("/new/")) {
      // For compatibility
      command = '--connect';
-@@ -2564,7 +2873,8 @@ connectMainDesktop(String id,
+@@ -2574,7 +2883,8 @@ connectMainDesktop(String id,
      String? password,
      String? connToken,
      bool? isSharedPassword,
@@ -1217,7 +1218,7 @@ index bd8263685..038f226b1 100644
    if (isFileTransfer) {
      await rustDeskWinManager.newFileTransfer(id,
          loginMethod: loginMethod,
-@@ -2598,7 +2908,8 @@ connectMainDesktop(String id,
+@@ -2608,7 +2918,8 @@ connectMainDesktop(String id,
          loginMethod: loginMethod,
          password: password,
          isSharedPassword: isSharedPassword,
@@ -1227,7 +1228,7 @@ index bd8263685..038f226b1 100644
    }
  }
  
-@@ -2617,7 +2928,9 @@ connect(BuildContext context, String id,
+@@ -2627,7 +2938,9 @@ connect(BuildContext context, String id,
      String? password,
      String? connToken,
      bool? isSharedPassword,
@@ -1238,7 +1239,7 @@ index bd8263685..038f226b1 100644
    if (id == '') return;
    if (!isDesktop || desktopType == DesktopType.main) {
      try {
-@@ -2651,6 +2964,7 @@ connect(BuildContext context, String id,
+@@ -2661,6 +2974,7 @@ connect(BuildContext context, String id,
          password: password,
          isSharedPassword: isSharedPassword,
          forceRelay: forceRelay,
@@ -1246,7 +1247,7 @@ index bd8263685..038f226b1 100644
        );
      } else {
        await rustDeskWinManager.call(WindowType.Main, kWindowConnect, {
-@@ -2665,6 +2979,7 @@ connect(BuildContext context, String id,
+@@ -2675,6 +2989,7 @@ connect(BuildContext context, String id,
          'forceRelay': forceRelay,
          'connToken': connToken,
          'loginMethod': loginMethod,
@@ -1254,7 +1255,7 @@ index bd8263685..038f226b1 100644
        });
      }
    } else {
-@@ -3085,7 +3400,9 @@ int versionCmp(String v1, String v2) {
+@@ -3095,7 +3410,9 @@ int versionCmp(String v1, String v2) {
  }
  
  String getWindowName({WindowType? overrideType}) {
@@ -1265,7 +1266,7 @@ index bd8263685..038f226b1 100644
    switch (overrideType ?? kWindowType) {
      case WindowType.Main:
        return name;
-@@ -3504,13 +3821,20 @@ openMonitorInNewTabOrWindow(int i, String peerId, PeerInfo pi,
+@@ -3514,13 +3831,20 @@ openMonitorInNewTabOrWindow(int i, String peerId, PeerInfo pi,
  }
  
  setNewConnectWindowFrame(int windowId, String peerId, int preSessionCount,
@@ -1289,7 +1290,7 @@ index bd8263685..038f226b1 100644
      }
    } else {
      await tryMoveToScreenAndSetFullscreen(screenRect);
-@@ -3533,12 +3857,27 @@ tryMoveToScreenAndSetFullscreen(Rect? screenRect) async {
+@@ -3543,12 +3867,27 @@ tryMoveToScreenAndSetFullscreen(Rect? screenRect) async {
      return;
    }
    await wc.setFrame(frame);
@@ -1430,10 +1431,10 @@ index c1e98839f..efb3c1bbe 100644
 +      useCurrentMonitor: useCurrentMonitor);
  }
 diff --git a/flutter/lib/common/widgets/toolbar.dart b/flutter/lib/common/widgets/toolbar.dart
-index 179d9ee67..c1edac94c 100644
+index c22955985..c59b5ed54 100644
 --- a/flutter/lib/common/widgets/toolbar.dart
 +++ b/flutter/lib/common/widgets/toolbar.dart
-@@ -1372,6 +1372,60 @@ List<TToggleMenu> toolbarKeyboardToggles(FFI ffi) {
+@@ -1373,6 +1373,60 @@ List<TToggleMenu> toolbarKeyboardToggles(FFI ffi) {
          child: Text(translate('Swap control-command key'))));
    }
  
@@ -1495,7 +1496,7 @@ index 179d9ee67..c1edac94c 100644
    // Only show when server supports MOUSE_TYPE_MOVE_RELATIVE (version >= 1.4.5)
    // Note: This feature is only available in Flutter client. Sciter client does not support this.
 diff --git a/flutter/lib/consts.dart b/flutter/lib/consts.dart
-index 3064a91a6..55b7eb53c 100644
+index 3064a91a6..a9aeb6d72 100644
 --- a/flutter/lib/consts.dart
 +++ b/flutter/lib/consts.dart
 @@ -88,6 +88,9 @@ const String kOptionScrollStyle = "scroll_style";
@@ -1522,7 +1523,7 @@ index 3064a91a6..55b7eb53c 100644
 +
 +// WaveDesk fork revision, shown in About. Bump together with the release
 +// tag and the Windows CI REL value.
-+const String kWaveDeskVersion = "1.5.5.1";
++const String kWaveDeskVersion = "1.5.5.2";
  
  const String kOptionDisableFloatingWindow = "disable-floating-window";
  
@@ -1541,10 +1542,10 @@ index 3064a91a6..55b7eb53c 100644
  /// Throttle duration (in milliseconds) for updating pointer lock center during
  /// window move/resize events. Lower values provide more responsive updates but
 diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desktop/pages/desktop_home_page.dart
-index 71e3edecc..40ded8a8c 100644
+index fa193a21a..1d952547a 100644
 --- a/flutter/lib/desktop/pages/desktop_home_page.dart
 +++ b/flutter/lib/desktop/pages/desktop_home_page.dart
-@@ -822,6 +822,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+@@ -821,6 +821,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
            forceRelay: call.arguments['forceRelay'],
            connToken: call.arguments['connToken'],
            loginMethod: call.arguments['loginMethod'] ?? '',
@@ -1667,11 +1668,11 @@ index 6440e55a1..052963084 100644
  
    /*
 diff --git a/flutter/lib/desktop/pages/remote_page.dart b/flutter/lib/desktop/pages/remote_page.dart
-index 15a6ce622..9b913da91 100644
+index 771353f32..3d62a9e57 100644
 --- a/flutter/lib/desktop/pages/remote_page.dart
 +++ b/flutter/lib/desktop/pages/remote_page.dart
-@@ -501,6 +501,9 @@ class _RemotePageState extends State<RemotePage>
-       _rawKeyFocusNode.unfocus();
+@@ -506,6 +506,9 @@ class _RemotePageState extends State<RemotePage>
+       _ffi.inputModel.releaseHeldKeys();
      }
      stateGlobal.isFocused.value = false;
 +    // macOS grab release on blur is owned by _syncMacOSKeyboardGrab(), which
@@ -1680,7 +1681,7 @@ index 15a6ce622..9b913da91 100644
      _syncMacOSKeyboardGrab();
  
      // When window loses focus, temporarily release relative mouse mode constraints
-@@ -885,7 +888,13 @@ class _RemotePageState extends State<RemotePage>
+@@ -890,7 +893,13 @@ class _RemotePageState extends State<RemotePage>
    void leaveView(PointerExitEvent evt) {
      _ffi.canvasModel.disableEdgeScroll();
  
@@ -1696,7 +1697,7 @@ index 15a6ce622..9b913da91 100644
      }
  
 diff --git a/flutter/lib/desktop/pages/remote_tab_page.dart b/flutter/lib/desktop/pages/remote_tab_page.dart
-index acd46db55..c8bf11294 100644
+index ef0efe05f..d04aab807 100644
 --- a/flutter/lib/desktop/pages/remote_tab_page.dart
 +++ b/flutter/lib/desktop/pages/remote_tab_page.dart
 @@ -49,6 +49,9 @@ class _ConnectionTabPageState extends State<ConnectionTabPage> {
@@ -1727,7 +1728,7 @@ index acd46db55..c8bf11294 100644
          );
        });
      }
-@@ -438,12 +445,25 @@ class _ConnectionTabPageState extends State<ConnectionTabPage> {
+@@ -437,12 +444,25 @@ class _ConnectionTabPageState extends State<ConnectionTabPage> {
        final screenRect = parseParamScreenRect(args);
        final prePeerCount = tabController.length;
        Future.delayed(Duration.zero, () async {
@@ -1756,7 +1757,7 @@ index acd46db55..c8bf11294 100644
          Future.delayed(Duration(milliseconds: isWindows ? 100 : 0), () async {
            await windowOnTop(windowId());
          });
-@@ -554,7 +574,17 @@ class _ConnectionTabPageState extends State<ConnectionTabPage> {
+@@ -553,7 +573,17 @@ class _ConnectionTabPageState extends State<ConnectionTabPage> {
          }
        }
      } else if (call.method == kWindowEventSetFullscreen) {
@@ -1795,7 +1796,7 @@ index 3b87d915f..be12b5736 100644
      }
  
 diff --git a/flutter/lib/desktop/pages/view_camera_tab_page.dart b/flutter/lib/desktop/pages/view_camera_tab_page.dart
-index b72a8674f..72cf5f232 100644
+index 332165b2d..2097dfef4 100644
 --- a/flutter/lib/desktop/pages/view_camera_tab_page.dart
 +++ b/flutter/lib/desktop/pages/view_camera_tab_page.dart
 @@ -516,7 +516,16 @@ class _ViewCameraTabPageState extends State<ViewCameraTabPage> {
@@ -1817,10 +1818,10 @@ index b72a8674f..72cf5f232 100644
      _update_remote_count();
      return returnValue;
 diff --git a/flutter/lib/desktop/widgets/remote_toolbar.dart b/flutter/lib/desktop/widgets/remote_toolbar.dart
-index 725be5890..795bee625 100644
+index 4a7fb6dea..1751f02d4 100644
 --- a/flutter/lib/desktop/widgets/remote_toolbar.dart
 +++ b/flutter/lib/desktop/widgets/remote_toolbar.dart
-@@ -2612,6 +2612,15 @@ class _KeyboardMenu extends StatelessWidget {
+@@ -2613,6 +2613,15 @@ class _KeyboardMenu extends StatelessWidget {
            ffi: ffi,
          );
          speedWidgets.add(trackpad);
@@ -16184,10 +16185,10 @@ index 000000000..26d9e4d43
 +      throw _privateConstructorUsedError;
 +}
 diff --git a/flutter/lib/main.dart b/flutter/lib/main.dart
-index 09250a86c..b5805023a 100644
+index 4b60b0e6e..d4aa17391 100644
 --- a/flutter/lib/main.dart
 +++ b/flutter/lib/main.dart
-@@ -248,6 +248,8 @@ void runMultiWindow(
+@@ -250,6 +250,8 @@ void runMultiWindow(
            windowId: kWindowId!,
            peerId: argument['id'] as String?,
            display: argument['display'] as int?,
@@ -16197,10 +16198,10 @@ index 09250a86c..b5805023a 100644
        }
        break;
 diff --git a/flutter/lib/models/input_model.dart b/flutter/lib/models/input_model.dart
-index 2c5f787b5..bd4253b5a 100644
+index 215e90c6e..a2c12f493 100644
 --- a/flutter/lib/models/input_model.dart
 +++ b/flutter/lib/models/input_model.dart
-@@ -483,6 +483,24 @@ class InputModel {
+@@ -463,6 +463,24 @@ class InputModel {
    // Applies only to fast, non-smooth bursts to preserve single-step scrolling.
    // Flutter uses microseconds for dt, so velocity is in delta/us.
  
@@ -16225,7 +16226,7 @@ index 2c5f787b5..bd4253b5a 100644
    // Relative mouse mode (for games/3D apps).
    final relativeMouseMode = false.obs;
    late final RelativeMouseModel _relativeMouse;
-@@ -648,6 +666,23 @@ class InputModel {
+@@ -630,6 +648,23 @@ class InputModel {
      _trackpadSpeedInner = _trackpadSpeed / 100.0;
    }
  
@@ -16249,7 +16250,7 @@ index 2c5f787b5..bd4253b5a 100644
    void handleKeyDownEventModifiers(KeyEvent e) {
      KeyUpEvent upEvent(e) => KeyUpEvent(
            physicalKey: e.physicalKey,
-@@ -2019,6 +2054,36 @@ class InputModel {
+@@ -2097,6 +2132,36 @@ class InputModel {
            }
          }
        }
@@ -16286,7 +16287,7 @@ index 2c5f787b5..bd4253b5a 100644
        var dx = rawDx.toInt();
        var dy = rawDy.toInt();
        if (rawDx.abs() > rawDy.abs()) {
-@@ -2036,6 +2101,22 @@ class InputModel {
+@@ -2114,6 +2179,22 @@ class InputModel {
        } else if (dy < 0) {
          dy = accel;
        }
@@ -16309,7 +16310,7 @@ index 2c5f787b5..bd4253b5a 100644
        bind.sessionSendMouse(
            sessionId: sessionId,
            msg: '{"type": "wheel", "x": "$dx", "y": "$dy"}');
-@@ -2102,6 +2183,24 @@ class InputModel {
+@@ -2180,6 +2261,24 @@ class InputModel {
          'type': _kMouseEventMove,
        }, lastMousePos, edgeScroll: useEdgeScroll);
  
@@ -41230,10 +41231,10 @@ index 90ae89def..e8b2ae8ff 100644
          ("Numeric one-time password", "숫자 일회용 비밀번호"),
          ("Enable IPv6 P2P connection", "IPv6 P2P 연결 사용"),
 diff --git a/src/platform/macos.rs b/src/platform/macos.rs
-index 7a6c54536..718591783 100644
+index 5531a82e7..c9a270bcb 100644
 --- a/src/platform/macos.rs
 +++ b/src/platform/macos.rs
-@@ -2053,6 +2053,23 @@ fn get_server_start_time(sys: &mut System, path: &Path) -> Option<(i64, Pid)> {
+@@ -2066,6 +2066,23 @@ fn get_server_start_time(sys: &mut System, path: &Path) -> Option<(i64, Pid)> {
      None
  }
  
@@ -41258,7 +41259,7 @@ index 7a6c54536..718591783 100644
      hbb_common::log::debug!("icon clicked on finder");
      let x = std::env::args().nth(1).unwrap_or_default();
 diff --git a/src/tray.rs b/src/tray.rs
-index 50e2de05b..04e16e08a 100644
+index a8646118e..0545f3ba7 100644
 --- a/src/tray.rs
 +++ b/src/tray.rs
 @@ -75,10 +75,19 @@ fn make_tray() -> hbb_common::ResultType<()> {
@@ -41300,7 +41301,7 @@ index 50e2de05b..04e16e08a 100644
      let menu_channel = MenuEvent::receiver();
      let tray_channel = TrayEvent::receiver();
      #[cfg(windows)]
-@@ -218,9 +237,13 @@ fn make_tray() -> hbb_common::ResultType<()> {
+@@ -222,9 +241,13 @@ fn make_tray() -> hbb_common::ResultType<()> {
                          .map(|t| t.set_visible(true));
                  } else if event.id == open_i.id() {
                      open_func();
